@@ -1,0 +1,15 @@
+# Allowlisted context: never send developer state, customer data or environment files.
+**
+!Dockerfile
+!requirements.lock
+!requirements-build.lock
+!LICENSE
+!licenses/
+!licenses/**
+!build/
+!build/fetch_compose.py
+!mudhut/
+!mudhut/**
+**/__pycache__/
+**/*.pyc
+**/*.pyo

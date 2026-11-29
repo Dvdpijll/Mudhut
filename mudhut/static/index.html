@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mudhut</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <meta name="theme-color" content="#3b2a1d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mudhut">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+  <!-- Setup / login -->
+  <main id="gate" class="gate" hidden>
+    <div class="card gate-card">
+      <div class="brand"><img src="/static/icon.svg" alt=""><span>Mudhut</span></div>
+
+      <form id="setup-form" hidden>
+        <h1>Welcome</h1>
+        <p class="muted">Create the admin account. Everything except the setup code can be changed later in Settings.</p>
+        <label>Setup code <input name="code" autocomplete="off" required spellcheck="false">
+          <small>Proves it's you: run <code>docker compose logs mudhut</code> from the installation folder on the host, or open the <code>setup-code</code> file in Mudhut's data folder.</small></label>
+        <label>Username <input name="username" autocomplete="username" required minlength="2" maxlength="32" pattern="[A-Za-z0-9._\-]{2,32}" title="2-32 letters, numbers, dots, dashes and underscores"></label>
+        <label>Password <input name="password" type="password" autocomplete="new-password" required minlength="10">
+          <small>At least 10 characters.</small></label>
+        <label>Domain for server addresses <input name="domain" placeholder="mc.example.com">
+          <small>Servers become <code>survival.mc.example.com</code>. Point a wildcard DNS record (<code>*.mc.example.com</code>) at this host.</small></label>
+        <label>Time zone <select name="timezone" data-tz></select>
+          <small>For report emails and times on this page. Taken from this device - change it if that's wrong.</small></label>
+        <label>Player page address <span class="muted">(optional)</span> <input name="public_url" placeholder="https://play.example.com">
+          <small>Where your friends will reach the player page from outside your home. Invite links use it. You can add it later.</small></label>
+        <label class="check"><input type="checkbox" name="eula" required>
+          <span>I accept the <a href="https://www.minecraft.net/eula" target="_blank" rel="noopener">Minecraft EULA</a> for servers run by this Mudhut.</span></label>
+        <button class="primary" type="submit">Create admin &amp; continue</button>
+        <p class="error" data-error></p>
+      </form>
+
+      <form id="admin-invite-form" hidden>
+        <h1 data-title>Choose your password</h1>
+        <p class="muted" data-intro></p>
+        <label>New password <input name="password" type="password" autocomplete="new-password" required minlength="10">
+          <small>At least 10 characters.</small></label>
+        <label>New password again <input name="password2" type="password" autocomplete="new-password" required minlength="10"></label>
+        <button class="primary" type="submit">Save &amp; sign in</button>
+        <p class="error" data-error></p>
+      </form>
+
+      <form id="login-form" hidden>
+        <h1>Sign in</h1>
+        <label>Username <input name="username" autocomplete="username" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <label id="login-code" hidden>Code from your authenticator app <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" placeholder="123456 - or a recovery code">
+          <small>Lost your phone? Use one of the recovery codes you saved when you turned this on.</small></label>
+        <button class="primary" type="submit">Sign in</button>
+        <p class="error" data-error></p>
+      </form>
+    </div>
+  </main>
+
+  <!-- App -->
+  <div id="app" class="app" hidden>
+    <header class="m-strip">
+      <button class="ghost" id="menu-btn" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <span class="m-strip-brand"><img src="/static/icon.svg" alt="">Mudhut</span>
+    </header>
+    <div class="m-scrim" id="nav-scrim"></div>
+
+    <aside class="sidebar m-side" id="sidebar">
+      <a class="m-brand" href="#home" id="home-btn" title="Home"><img src="/static/icon.svg" alt="" width="22" height="22"><span>Mudhut</span><small>server admin</small></a>
+      <nav class="m-main" aria-label="Pages">
+        <button id="overview-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Overview</span></button>
+        <button id="players-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg><span>People</span></button>
+        <button id="sugg-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v5M12 16h0"/></svg><span>Requests</span></button>
+        <button id="all-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Containers</span></button>
+      </nav>
+      <div class="m-srvhead"><span>Servers</span>
+        <button class="m-add" id="add-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+      </div>
+      <ul id="server-list" class="m-list"></ul>
+      <p id="docker-off" class="note" hidden>Docker is disabled - status and controls are unavailable.</p>
+      <div class="m-foot">
+        <button class="ghost" id="domain-btn" title="Mudhut settings"></button>
+        <button class="ghost" id="news-btn" title="What's new in Mudhut"></button>
+        <button class="ghost" id="install-app" hidden title="Install Mudhut as an app"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span class="label">Install app</span></button>
+        <span class="m-who" id="who"></span>
+        <button class="ghost" id="logout-btn" title="Sign out"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="label">Sign out</span></button>
+      </div>
+    </aside>
+
+    <section class="main" id="main">
+      <div id="update-banner" class="update-banner" role="status" hidden></div>
+      <div id="outbound-upgrade" class="banner warn" role="alert" hidden></div>
+      <div class="empty" id="empty">
+        <img src="/static/icon.svg" alt="">
+        <h2 id="empty-title">Pick a server</h2>
+        <p class="muted" id="empty-text">Choose a server on the left, or add another.</p>
+        <button class="primary" id="empty-add">Add a server</button>
+      </div>
+      <div id="detail" hidden></div>
+    </section>
+  </div>
+
+  <dialog id="dialog"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/pwa.js"></script>
+  <script src="/static/scene.js"></script>
+  <script src="/static/changelog.js"></script>
+  <script src="/static/access-ui.js"></script>
+  <script src="/static/dashboard.js"></script>
+  <script src="/static/world-plan.js"></script>
+  <script src="/static/world-quick.js"></script>
+  <script src="/static/files-ui.js"></script>
+  <script src="/static/tasks-ui.js"></script>
+  <script src="/static/admin-shell.js"></script>
+  <script src="/static/admin-home.js"></script>
+  <script src="/static/admin-settings.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+# Docker socket access grants host-level authority, including through a read-only socket mount.
+# Use a dedicated host/VM. Keep admin private; terminate player HTTPS at a reverse proxy.
+# Worlds and backups are mounted at identical absolute paths on the Docker host and in Mudhut.
+name: ${MUDHUT_PROJECT:-mudhut}
+services:
+  mudhut:
+    build: .
+    image: ${MUDHUT_IMAGE:-mudhut-local:0.54.0}
+    restart: unless-stopped
+    stop_grace_period: 180s
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,noexec,size=128m
+    security_opt: [no-new-privileges:true]
+    mem_limit: ${MUDHUT_MEMORY:-1g}
+    environment:
+      MUDHUT_SERVERS_ROOT: ${SERVERS_ROOT:?set SERVERS_ROOT}
+      MUDHUT_BACKUPS_DIR: ${BACKUPS_ROOT:?set BACKUPS_ROOT}
+      MUDHUT_NETWORK: ${MUDHUT_PROJECT:-mudhut}
+      MUDHUT_INTERNAL_URL: http://mudhut:8080
+      # Secure cookies apply to BOTH listeners: HTTP admin also needs HTTPS when this is true.
+      MUDHUT_SECURE_COOKIES: ${SECURE_COOKIES:-false}
+      MUDHUT_OUTBOUND_ALLOWLIST: ${MUDHUT_OUTBOUND_ALLOWLIST:-}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/data
+      - ./stacks:/stacks
+      - type: bind
+        source: ${SERVERS_ROOT}
+        target: ${SERVERS_ROOT}
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${BACKUPS_ROOT}
+        target: ${BACKUPS_ROOT}
+        bind: {create_host_path: false}
+    ports:
+      - "${ADMIN_BIND:-127.0.0.1}:${MUDHUT_PORT:-8080}:8080"
+      - "${PLAYER_BIND:-127.0.0.1}:${PLAYER_PORT:-8081}:8081"
+    networks: [mudhut]
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+  router:
+    # mc-router 1.56.1, reviewed and pinned by immutable manifest digest.
+    image: itzg/mc-router@sha256:f176b4295163e99e129c00987877e07a58bf23635688c601388200f82f621123
+    restart: unless-stopped
+    user: "0:0"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,noexec,size=32m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    environment:
+      IN_DOCKER: "true"
+      AUTO_SCALE_UP: "true"
+      AUTO_SCALE_DOWN: "true"
+      AUTO_SCALE_DOWN_AFTER: ${SLEEP_AFTER:-15m}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "${GAME_BIND:-0.0.0.0}:${GAME_PORT:-25565}:25565"
+    networks: [mudhut]
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+networks:
+  mudhut:
+    name: ${MUDHUT_PROJECT:-mudhut}

@@ -1,0 +1,4 @@
+# Unix line endings everywhere: install.sh must run under sh even if the repo was checked out on Windows
+* text=auto eol=lf
+*.png binary
+*.jpg binary

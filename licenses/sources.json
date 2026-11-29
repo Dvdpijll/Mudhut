@@ -1,0 +1,22 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/docker/cli/v29.9.3/LICENSE",
+    "file": "docker-cli-LICENSE",
+    "sha256": "2d81ea060825006fc8f3fe28aa5dc0ffeb80faf325b612c955229157b8c10dc0"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/docker/cli/v29.9.3/NOTICE",
+    "file": "docker-cli-NOTICE",
+    "sha256": "a8c869fbda819afb8d80e0ac19bac52e766bc6c19cb38cf94f52d64c4be2aab6"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/docker/compose/v5.7.1/LICENSE",
+    "file": "docker-compose-LICENSE",
+    "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/docker/compose/v5.7.1/NOTICE",
+    "file": "docker-compose-NOTICE",
+    "sha256": "b7dca0a6b01fa7365e4892877a6321179ee343d72ee87a96cfc222141b99a1e6"
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "services": {
+    "mudhut": {
+      "image": "sha256:bfaaee60742aaf95389d957335b28c853dee8738e1ad0cfdb6a69a0b4b4fa333",
+      "environment": {
+        "MUDHUT_OUTBOUND_ALLOWLIST": "",
+        "MUDHUT_DOCKER": "true",
+        "MUDHUT_SCHEDULER": "true"
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+# Mudhut + mc-router. Copy .env.example to .env and set the two paths first.
+#
+#   docker compose up -d --build
+#   open http://<host>:8080 and run the setup wizard
+#
+# SERVERS_ROOT and BACKUPS_ROOT are mounted at the SAME path inside Mudhut,
+# because the compose files it generates use host paths.
+services:
+  mudhut:
+    build: .
+    container_name: mudhut
+    restart: unless-stopped
+    stop_grace_period: 180s
+    environment:
+      MUDHUT_SERVERS_ROOT: ${SERVERS_ROOT:?set SERVERS_ROOT in .env}
+      MUDHUT_BACKUPS_DIR: ${BACKUPS_ROOT:?set BACKUPS_ROOT in .env}
+      MUDHUT_NETWORK: mudhut
+      # Set SECURE_COOKIES=true once Mudhut is behind HTTPS (browsers drop Secure cookies over http).
+      MUDHUT_SECURE_COOKIES: ${SECURE_COOKIES:-false}
+      # Fallback only - the time zone is chosen in the setup page / Settings.
+      TZ: ${TZ:-UTC}
+    volumes:
+      # Docker access = root on this host. Never expose Mudhut to the internet
+      # without HTTPS and a strong admin password.
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/data
+      - ./stacks:/stacks
+      - type: bind
+        source: ${SERVERS_ROOT}
+        target: ${SERVERS_ROOT}
+      - type: bind
+        source: ${BACKUPS_ROOT}
+        target: ${BACKUPS_ROOT}
+    ports:
+      # Admin page: keep it on your LAN. It controls Docker on this host.
+      - "${MUDHUT_PORT:-8080}:8080"
+      # Player page only (sign-in, server list, invite links): point your public
+      # HTTPS host at this one. The admin page does not exist on this port.
+      - "${PLAYER_PORT:-8081}:8081"
+    networks: [mudhut]
+
+  # Players connect to <server>.<your domain> on the normal Minecraft port;
+  # mc-router sends them to the right server, waking it if it's asleep.
+  router:
+    image: itzg/mc-router:${MC_ROUTER_TAG:-latest}
+    container_name: mudhut-router
+    restart: unless-stopped
+    # The image runs unprivileged and the socket's group id differs per host.
+    user: "0:0"
+    environment:
+      IN_DOCKER: "true"
+      AUTO_SCALE_UP: "true"
+      AUTO_SCALE_DOWN: "true"
+      AUTO_SCALE_DOWN_AFTER: ${SLEEP_AFTER:-15m}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "25565:25565"
+    networks: [mudhut]
+
+networks:
+  mudhut:
+    name: mudhut

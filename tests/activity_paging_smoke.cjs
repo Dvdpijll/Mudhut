@@ -1,0 +1,37 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
+const src=fs.readFileSync(path.join(__dirname,'../mudhut/static/app.js'),'utf8');
+const overview=src.slice(src.indexOf('function overviewPage()'),src.indexOf('// A tab that waited'));
+assert(overview.indexOf('["ov-graphs"')<overview.indexOf('["ov-health"'),'graphs must precede the health event list');
+const home=fs.readFileSync(path.join(__dirname,'../mudhut/static/admin-home.js'),'utf8');
+assert(home.indexOf('${v.shell}')<home.indexOf('${homeActivityHtml('),'host graphs must precede activity too');
+const start=src.indexOf('// ---- paged activity lists'),end=src.indexOf('// ---- end paged activity lists');
+assert(start>0&&end>start);
+const buttons={},host={innerHTML:'',isConnected:true,querySelector(s){return this.innerHTML.includes(s.slice(1,-1))?(buttons[s]||={disabled:false}):null;}};
+let fetches=0,fail=false,release;
+const all=Array.from({length:430},(_,id)=>({id})),seen=[];
+const ctx={esc:String};vm.runInNewContext(src.slice(start,end),ctx);
+const render=items=>{seen.splice(0,seen.length,...items.map(i=>i.id));return items.map(i=>`row-${i.id}`).join(' ');};
+ctx.mountActivity(host,{items:all.slice(0,10),more:true,since:1,until:2,before_id:430},{render,load:async params=>{
+  fetches++;assert.strictEqual(params.limit,25);assert.strictEqual(params.offset,seen.length);
+  if(fail)throw Error('Try again');
+  if(release)await new Promise(r=>{release=r;});
+  return {...params,items:all.slice(params.offset,params.offset+25),more:params.offset+25<all.length};
+}});
+(async()=>{
+ assert.strictEqual(seen.length,10);
+ await buttons['[data-activity-more]'].onclick();assert.strictEqual(seen.length,35);assert.strictEqual(fetches,1);
+ fail=true;await buttons['[data-activity-more]'].onclick();assert.strictEqual(seen.length,35);assert(host.innerHTML.includes('Try again'));
+ fail=false;while(seen.length<430)await buttons['[data-activity-more]'].onclick();
+ assert.strictEqual(new Set(seen).size,430);assert(!host.innerHTML.includes('data-activity-more'));
+ buttons['[data-activity-fewer]'].onclick();assert.strictEqual(seen.length,10);
+ const count=fetches;await buttons['[data-activity-more]'].onclick();assert.strictEqual(seen.length,35);assert.strictEqual(fetches,count,'reuse already-loaded pages');
+ let complete,requests=0;
+ ctx.mountActivity(host,{items:all.slice(0,35),more:true},{render,load:()=>{requests++;return new Promise(r=>{complete=r;});}});
+ const pending=buttons['[data-activity-more]'].onclick();
+ await buttons['[data-activity-more]'].onclick();assert.strictEqual(requests,1,'ignore double-click while loading');
+ buttons['[data-activity-fewer]'].onclick();assert.strictEqual(seen.length,35,'collapse waits for the in-flight request');
+ ctx.mountActivity(host,{items:[{id:999}],more:false},{render,load:()=>{throw Error('No more');}});
+ complete({items:all.slice(35,60),more:true});await pending;
+ assert.strictEqual(seen.join(','),'999','stale request must not replace a new list');
+ console.log('PASS graph order, 10 then 25, retry, every row, and show fewer');
+})().catch(e=>{console.error(e);process.exit(1);});

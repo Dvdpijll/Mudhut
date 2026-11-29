@@ -1,0 +1,14 @@
+# Pinned exactly: the app ships as an image, so unpinned ranges would make two
+# builds a week apart different software with no record of what changed.
+fastapi==0.141.1
+uvicorn[standard]==0.54.0
+docker==7.1.0
+PyYAML==6.0.2
+bcrypt==5.0.0
+itsdangerous==2.2.0
+requests==2.34.2
+urllib3==2.8.0  # direct dependency: address-pinned outbound transport
+tzdata==2026.3  # timezones for report times (slim images have none)
+segno==1.6.6  # QR code for two-factor setup (pure Python, no image libraries)
+pywebpush==2.5.0  # browser push notifications
+py-vapid==1.9.6  # the keys those pushes are signed with

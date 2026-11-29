@@ -1,0 +1,23 @@
+# Secrets and local config — never commit
+.env
+.env.*
+!.env.example
+config.local.*
+
+# Runtime data
+data/
+*.db
+*.sqlite*
+
+# Tooling
+__pycache__/
+node_modules/
+.venv/
+dist/
+.DS_Store
+Thumbs.db
+
+# Local dev / compose runtime
+.devroot
+.pytest_cache/
+stacks/

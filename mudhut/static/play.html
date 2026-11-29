@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mudhut servers</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/play.webmanifest">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <meta name="theme-color" content="#3b2a1d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mudhut">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/play.css">
+</head>
+<body class="play">
+  <header class="x-top">
+    <div class="x-wrap">
+      <a class="a-brand" href="/play"><img src="/static/icon.svg" width="28" height="28" alt=""><span>Mudhut</span></a>
+      <nav class="x-nav" aria-label="Main">
+        <a href="#" id="nav-worlds" class="on">Worlds</a>
+        <button type="button" class="navlink" id="events-btn" hidden>Events</button>
+        <button type="button" class="navlink" id="people-btn" hidden>People</button>
+        <button type="button" class="navlink" id="sug-btn" hidden>Requests</button>
+      </nav>
+      <button class="x-btn" id="install-app" hidden title="Install Mudhut as an app">Install<span class="hide-sm"> app</span></button>
+      <div class="a-me" id="hi"></div>
+    </div>
+  </header>
+
+  <main id="view" class="play-main">
+    <div class="x-wrap x-notes">
+      <div id="admin-note" class="banner info" hidden></div>
+      <div id="play-notice" class="banner info play-notice" hidden></div>
+      <div id="mc-note" class="banner info mc-note" hidden></div>
+    </div>
+    <p id="play-loading" class="x-wrap muted play-loading">Loading worlds…</p>
+    <section id="home" hidden></section>
+    <section id="world" hidden></section>
+    <section id="setup" hidden></section>
+
+    <section id="gate" class="play-gate x-wrap" hidden>
+      <div class="card gate-card">
+        <div class="brand"><img src="/static/icon.svg" alt=""><span>Mudhut</span></div>
+
+        <form id="signin-form" hidden>
+          <h1>Sign in</h1>
+          <label>Username <input name="username" autocomplete="username" autocapitalize="off" required></label>
+          <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="primary" type="submit">Sign in</button>
+          <p class="error" data-error></p>
+          <p class="muted small"><button type="button" class="linkbtn" id="to-forgot">Forgot your password?</button>
+            New here? Ask the admin for an invite.</p>
+        </form>
+
+        <form id="forgot-form" hidden>
+          <h1>Forgot your password?</h1>
+          <p class="muted" data-intro>Type your username or email. If your account has an email address, we'll send you a link to choose a new password.</p>
+          <label>Username or email <input name="who" autocomplete="username" autocapitalize="off" required maxlength="200"></label>
+          <button class="primary" type="submit">Email me a link</button>
+          <p class="error" data-error></p>
+          <div class="notice ok" data-done hidden></div>
+          <p class="muted small"><button type="button" class="linkbtn" data-back>Back to sign in</button></p>
+        </form>
+
+        <form id="setup-form" hidden>
+          <h1 data-title>Create your account</h1>
+          <p class="muted" data-intro></p>
+          <label data-user-row>Username <input name="username" autocomplete="username" autocapitalize="off"
+            minlength="3" maxlength="20" pattern="[A-Za-z0-9_.\-]{3,20}" required>
+            <small>3-20 letters or numbers. You'll sign in with this.</small></label>
+          <label>Password <input name="password" type="password" autocomplete="new-password" minlength="8" required>
+            <small>At least 8 characters.</small></label>
+          <label>Password again <input name="password2" type="password" autocomplete="new-password" minlength="8" required></label>
+          <button class="primary" type="submit" data-submit>Create account</button>
+          <p class="error" data-error></p>
+        </form>
+
+        <div id="bad-link" hidden>
+          <h1>That link doesn't work</h1>
+          <p class="muted">It has expired or was already used. Ask the admin for a new one - or sign in if you already have an account.</p>
+          <button class="primary" id="to-signin" type="button">Sign in</button>
+        </div>
+      </div>
+    </section>
+
+    <dialog id="account-dlg">
+      <div class="acct-head"><h2>Your account</h2>
+        <button type="button" id="acct-close" class="ghost small">Close</button></div>
+      <p class="muted small" data-who></p>
+      <div class="acct-part">
+        <h3>Minecraft account</h3>
+        <div class="mc-row"><span data-mc-now></span><button type="button" class="small" id="acct-mc">Change</button></div>
+      </div>
+      <section class="acct-part"><h3>Privacy</h3><label><input id="stats-hidden" type="checkbox"> Keep my activity private</label><p class="muted small">Hide my statistics and leaderboards, and stop people following me or getting alerts when I join. Existing follows are removed. Your activity still counts anonymously in world totals, and admins can see everyone. Your name still appears in the live online list.</p></section>
+      <form id="email-form" class="acct-part">
+        <h3>Email</h3>
+        <p class="muted small" data-email-now></p>
+        <label>Email address <input name="email" type="email" autocomplete="email" autocapitalize="off" maxlength="200">
+          <small>Used for password links and the email alerts you choose below. Leave empty to remove it.</small></label>
+        <label>Your password <input name="password" type="password" autocomplete="current-password" required>
+          <small>To make sure it's you.</small></label>
+        <p class="error" data-error></p>
+        <div class="dialog-actions"><button class="primary" type="submit">Save email</button></div>
+      </form>
+      <section id="notify-part" class="acct-part">
+        <h3 id="notify-heading" tabindex="-1">Notifications</h3>
+        <div id="notify-body"><p class="muted small">Loading…</p></div>
+      </section>
+      <form id="password-form" class="acct-part">
+        <h3>Password</h3>
+        <label>Current password <input name="current" type="password" autocomplete="current-password" required></label>
+        <label>New password <input name="new" type="password" autocomplete="new-password" minlength="8" required>
+          <small>At least 8 characters. Your other devices will be signed out.</small></label>
+        <label>New password again <input name="new2" type="password" autocomplete="new-password" minlength="8" required></label>
+        <p class="error" data-error></p>
+        <div class="dialog-actions">
+          <button type="button" id="acct-signout" class="ghost">Sign out</button>
+          <span style="flex:1"></span>
+          <button class="primary" type="submit">Change password</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="sug-dlg">
+      <div class="acct-head"><h2>Ask for something</h2>
+        <button type="button" id="sug-close" class="ghost small">Close</button></div>
+      <p class="muted small">Ask for a mod, a new world, or tell us something's broken. You'll see the answer, and can reply, below.</p>
+      <form id="sug-form">
+        <label>What is it for?
+          <select name="kind"><option value="mod">A mod for an existing server</option><option value="server">A new server or modpack</option><option value="problem">Something's wrong on a server</option></select></label>
+        <label data-sug-server>Which server? <select name="server_id"></select></label>
+        <label data-sug-link>Link <span class="muted">(optional - paste the mod's Modrinth page and we'll check it fits)</span> <input name="link" type="url" maxlength="300" placeholder="https://modrinth.com/mod/..." autocomplete="off"></label>
+        <div class="mod-check" data-check hidden></div>
+        <label><span data-title-label>Name</span> <input name="title" maxlength="100" minlength="2" required placeholder="e.g. Create, or a Skyblock modpack" autocomplete="off"></label>
+        <label>Anything else? <span class="muted">(optional)</span> <textarea name="note" maxlength="500" rows="2"></textarea></label>
+        <p class="error" data-error></p>
+        <div class="dialog-actions"><button class="primary" type="submit">Send request</button></div>
+      </form>
+      <h3>Your requests</h3>
+      <ul class="req-list" id="sug-mine"></ul>
+      <div id="sug-wanted-box" hidden>
+        <h3>Others are asking for</h3>
+        <p class="muted small">Want one of these too? Add your +1 so the admin can see what the gang wants most.</p>
+        <ul class="req-list" id="sug-wanted"></ul>
+      </div>
+    </dialog>
+
+    <dialog id="people-dlg" class="people-dlg">
+      <div class="acct-head"><h2 data-title>People</h2><button type="button" id="people-close" class="ghost small">Close</button></div>
+      <div data-body></div>
+    </dialog>
+
+    <dialog id="mc-dlg">
+      <form id="mc-form">
+        <h2>Your Minecraft name</h2>
+        <p class="muted small">The name you play Minecraft: Java Edition with. We check it with Mojang so the right account gets let in.</p>
+        <label>Minecraft name <input name="name" autocomplete="off" autocapitalize="off" spellcheck="false"
+          minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" required></label>
+        <div class="mc-found" data-found hidden></div>
+        <p class="error" data-error></p>
+        <div class="dialog-actions">
+          <button type="button" class="ghost" data-cancel>Cancel</button>
+          <button class="primary" type="submit" data-submit>Check</button>
+        </div>
+      </form>
+    </dialog>
+
+  </main>
+
+  <div id="bar" class="x-bar" hidden></div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/static/pwa.js"></script>
+  <script src="/static/scene.js"></script>
+  <script src="/static/play.js"></script>
+  <script src="/static/play-shell.js"></script>
+  <script src="/static/play-home.js"></script>
+  <script src="/static/play-world.js"></script>
+  <script src="/static/play-setup.js"></script>
+</body>
+</html>
